@@ -19,10 +19,14 @@ export function getArcadeFraming(width, height) {
   return { distance: Math.max(1.85, 1.35 / (width / height)) * (width < 768 ? 1.08 : 1), offsetY: height * 0.07 };
 }
 
-// Phones: the room sits in a short, wide 40svh block, so ZOOM IN (narrower
-// lens) until the diorama spans the full width — owner wants it big.
+// Phones & compact landscape stages: zoom FOV so the diorama fills its stage cleanly
 export function getRoomFov(width, height) {
   const aspect = width / Math.max(1, height);
+  // Dedicated landscape right-column stage (short canvas)
+  if (height < 480 && width >= 300) {
+    const zoom = Math.min(0.95, Math.max(0.72, 0.82 * Math.max(1, aspect / 1.45)));
+    return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(10)) * zoom));
+  }
   const zoom = width < 768 ? Math.min(0.72, 0.62 * Math.max(1, aspect / 1.1)) : 1;
   return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(10)) * zoom));
 }
@@ -30,10 +34,13 @@ export function getRoomFov(width, height) {
 const signPosition = new THREE.Vector3();
 export function getArcadeSignPosition(object, camera, { width, height }) {
   signPosition.setFromMatrixPosition(object.matrixWorld).project(camera);
-  const signWidth = Math.min(184, Math.max(144, width * 0.28));
-  const inset = signWidth * 0.54 + 12; // Includes the reminder's 1.08× pop-out.
+  const compactStage = height < 420;
+  const signWidth = compactStage ? Math.min(132, Math.max(96, width * 0.28)) : Math.min(184, Math.max(144, width * 0.28));
+  const inset = signWidth * 0.54 + 8;
+  const minY = compactStage ? 34 : height < 480 ? 60 : 116;
+  const maxY = compactStage ? Math.max(minY + 10, height - 34) : height - 90;
   return [
-    THREE.MathUtils.clamp((signPosition.x + 1) * width / 2, inset, width - inset),
-    THREE.MathUtils.clamp((1 - signPosition.y) * height / 2, height < 480 ? 60 : 116, height - 90),
+    THREE.MathUtils.clamp((signPosition.x + 1) * width / 2, inset, Math.max(inset, width - inset)),
+    THREE.MathUtils.clamp((1 - signPosition.y) * height / 2, minY, maxY),
   ];
 }

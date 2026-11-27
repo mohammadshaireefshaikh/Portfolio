@@ -28,7 +28,7 @@ export default function Navbar() {
 
   // Hide navbar while the console game is in play mode
   useEffect(() => {
-    const onMode = (e) => setGameActive(e.detail === "playing" || e.detail === "dead");
+    const onMode = (e) => setGameActive(e.detail !== "idle");
     window.addEventListener("game-mode", onMode);
     return () => window.removeEventListener("game-mode", onMode);
   }, []);
@@ -130,14 +130,14 @@ export default function Navbar() {
           pointerEvents: gameActive ? "none" : "auto",
         }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%_-_2rem)] max-w-4xl"
+        className="navbar-header fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%_-_1.5rem)] max-w-4xl"
       >
-        {/* ── Desktop liquid pill ─────────────────────────── */}
+        {/* ── Desktop liquid pill (responsive padding so CV never overflows on landscape phones) ── */}
         <div
-          className={`${glassClass} hidden md:flex items-center justify-between gap-2 h-16 pl-6 pr-2 rounded-full`}
+          className={`${glassClass} navbar-desktop-pill hidden md:flex items-center justify-between gap-1.5 lg:gap-2 h-16 pl-4 pr-1.5 lg:pl-6 lg:pr-2 rounded-full min-w-0 max-w-full overflow-hidden`}
         >
           <span
-            className="relative z-[1] text-white font-bold text-lg tracking-tighter cursor-pointer group"
+            className="relative z-[1] shrink-0 text-white font-bold text-base lg:text-lg tracking-tighter cursor-pointer group"
             onClick={() => {
               setActiveIndex(0);
               window.scrollTo({ top: 0, behavior: "smooth" });
@@ -155,7 +155,7 @@ export default function Navbar() {
           {/* nav-container — holds the absolute liquid selector + links */}
           <div
             ref={navContainerRef}
-            className="relative flex items-center"
+            className="relative flex items-center min-w-0"
             onMouseLeave={handleLeave}
           >
             <div ref={selectorRef} className="liquid-selector" />
@@ -166,7 +166,7 @@ export default function Navbar() {
                 data-index={i}
                 onClick={() => handleClick(i, l.href)}
                 onMouseEnter={() => handleEnter(i)}
-                className={`nav-link font-medium px-5 py-2 text-sm transition-colors duration-300 cursor-pointer ${
+                className={`nav-link font-medium px-2.5 lg:px-5 py-2 text-xs lg:text-sm whitespace-nowrap transition-colors duration-300 cursor-pointer ${
                   activeIndex === i ? "text-white" : "text-[#c4c7c8] hover:text-white"
                 }`}
               >
@@ -175,22 +175,22 @@ export default function Navbar() {
             ))}
           </div>
 
-          <div className="relative z-[1] flex items-center gap-1">
+          <div className="relative z-[1] flex items-center gap-0.5 lg:gap-1 shrink-0">
             {SOCIALS.map(({ href, label, Icon, external }) => (
               <a
                 key={label}
                 href={href}
                 aria-label={label}
                 {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="w-11 h-11 flex shrink-0 items-center justify-center rounded-full text-[#9aa3b5] hover:text-white hover:bg-white/[0.07] transition-colors duration-200"
+                className="navbar-social w-9 h-9 lg:w-11 lg:h-11 flex shrink-0 items-center justify-center rounded-full text-[#9aa3b5] hover:text-white hover:bg-white/[0.07] transition-colors duration-200"
               >
-                <Icon size={16} />
+                <Icon size={15} />
               </a>
             ))}
             <a
               href={personal.cvUrl}
               download
-              className="liquid-glass-btn ml-1 text-xs font-medium text-white border border-white/10 rounded-full px-5 py-2.5 uppercase tracking-widest flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+              className="navbar-cv liquid-glass-btn ml-0.5 lg:ml-1 shrink-0 whitespace-nowrap text-[11px] lg:text-xs font-medium text-white border border-white/10 rounded-full px-3.5 py-2 lg:px-5 lg:py-2.5 uppercase tracking-widest flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
             >
               CV
             </a>

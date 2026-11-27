@@ -1,4 +1,4 @@
-import { Suspense, useRef, useMemo, useEffect, useState } from "react";
+import { lazy, Suspense, useRef, useMemo, useEffect, useState } from "react";
 import * as THREE from "three";
 import { createCabinetSides, getArcadeFraming, getRoomFov, getArcadeSignPosition } from "./arcadeGeometry";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -7,6 +7,8 @@ import { X, Volume2, VolumeX, Play, Trophy, RotateCcw, CircleHelp } from "lucide
 import { useReducedMotion } from "framer-motion";
 import { FlappySim, STEP, MAX_FRAME, VIEW_H, GROUND_Y, PIPE_HALF_W, medalFor } from "./flappySim";
 import { GhostRun, GHOST_X, RoyaleMatch, ROYALE_BOTS, encodeRun, decodeRun } from "./flappyModes";
+
+const PoolGame = lazy(() => import('./PoolGame'));
 
 // Camera targets (play distance computed in CameraRig)
 // IDLE is a far, long-lens 3/4 "isometric" view — ported from the FixMyHair
@@ -891,12 +893,10 @@ function Console({ reduceMotion, mode, setMode, flapRef, onScore, onDeath, runRe
 
   // Replace cursor with the "Click to play" label while hovered in idle mode
   useEffect(() => {
-    if (mode !== "idle") return;
-    document.body.style.cursor = hovered ? "none" : "";
-    window.dispatchEvent(new CustomEvent("console-hover", { detail: hovered }));
+    const activeHover = mode === "idle" && hovered;
+    window.dispatchEvent(new CustomEvent("console-hover", { detail: { id: "console", active: activeHover } }));
     return () => {
-      document.body.style.cursor = "";
-      window.dispatchEvent(new CustomEvent("console-hover", { detail: false }));
+      window.dispatchEvent(new CustomEvent("console-hover", { detail: { id: "console", active: false } }));
     };
   }, [hovered, mode]);
 
@@ -1260,62 +1260,128 @@ function Window({ x = -2.5, y = 1.7 }) {
 // ─── Phase 2 furniture ────────────────────────────────────────
 // All pieces use local y=0 = floor so the whole group just drops to ROOM.floorY.
 
-function PoolTable({ position, rotation = [0, 0, 0] }) {
+function PoolTable({ position, rotation = [0, 0, 0], onPlay, active = false, reduceMotion = false }) {
+  const tableRef = useRef(null);
+  const [hovered, setHovered] = useState(false);
+  const [hasPlayed, setHasPlayed] = useState(false);
   const legY = 0.375;
   const topY = 0.78;
   const feltY = 0.84;
+
+  function startPool(e) {
+    e?.stopPropagation?.();
+    if (!onPlay) return;
+    setHasPlayed(true);
+    setHovered(false);
+    onPlay();
+  }
+
+  // Match Console: hide sign if started via the Hero CTA button too.
+  useEffect(() => {
+    const onExternalPlay = () => {
+      setHasPlayed(true);
+      setHovered(false);
+    };
+    window.addEventListener("play-pool", onExternalPlay);
+    return () => window.removeEventListener("play-pool", onExternalPlay);
+  }, []);
+
+  // Smooth hover scale identical to the Flappy arcade cabinet
+  useFrame(() => {
+    if (!tableRef.current) return;
+    const targetScale = hovered && onPlay && !reduceMotion ? 1.04 : 1;
+    const next = THREE.MathUtils.lerp(tableRef.current.scale.x, targetScale, 0.15);
+    tableRef.current.scale.set(next, next, next);
+  });
+
+  // Replace cursor with the same "Click to play" badge while hovering the pool table
+  useEffect(() => {
+    const activeHover = !!(hovered && onPlay);
+    window.dispatchEvent(new CustomEvent("console-hover", { detail: { id: "pool", active: activeHover } }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("console-hover", { detail: { id: "pool", active: false } }));
+    };
+  }, [hovered, onPlay]);
+
+  const glow = !!(hovered && onPlay);
+
   return (
     <group position={position} rotation={rotation}>
-      {/* Four legs */}
-      {[[-1.1, 0.5], [1.1, 0.5], [-1.1, -0.5], [1.1, -0.5]].map(([x, z], i) => (
-        <mesh key={i} position={[x, legY, z]} castShadow>
-          <boxGeometry args={[0.18, 0.75, 0.18]} />
-          <meshStandardMaterial color="#2b1a10" roughness={0.85} />
+      {onPlay && !hasPlayed && (
+        <Html position={[-1.2, 1.62, -0.35]} center calculatePosition={getArcadeSignPosition} zIndexRange={[20, 0]}>
+          <button
+            type="button"
+            className="arcade-play-sign arcade-play-sign--compact"
+            style={{ touchAction: "manipulation" }}
+            onPointerUp={startPool}
+            onClick={startPool}
+            aria-label="Click to play pool"
+          >
+            <span className="arcade-play-sign__led" aria-hidden="true" />
+            <span>PLAY POOL</span>
+            <span className="arcade-play-sign__reminder" aria-hidden="true">✦ CLICK ME ✦</span>
+          </button>
+        </Html>
+      )}
+      <group
+        ref={tableRef}
+        onPointerOver={(e) => { e.stopPropagation(); if (onPlay) setHovered(true); }}
+        onPointerOut={(e) => { e.stopPropagation(); setHovered(false); }}
+        onClick={startPool}
+      >
+        {/* Four legs */}
+        {[[-1.1, 0.5], [1.1, 0.5], [-1.1, -0.5], [1.1, -0.5]].map(([x, z], i) => (
+          <mesh key={i} position={[x, legY, z]} castShadow>
+            <boxGeometry args={[0.18, 0.75, 0.18]} />
+            <meshStandardMaterial color="#2b1a10" roughness={0.85} />
+          </mesh>
+        ))}
+        {/* Wooden rail */}
+        <mesh position={[0, topY, 0]} castShadow receiveShadow>
+          <boxGeometry args={[2.6, 0.18, 1.4]} />
+          <meshStandardMaterial color="#3b2410" roughness={0.7} />
         </mesh>
-      ))}
-      {/* Wooden rail */}
-      <mesh position={[0, topY, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.6, 0.18, 1.4]} />
-        <meshStandardMaterial color="#3b2410" roughness={0.7} />
-      </mesh>
-      {/* Green felt */}
-      <mesh position={[0, feltY, 0]} receiveShadow>
-        <boxGeometry args={[2.4, 0.04, 1.2]} />
-        <meshStandardMaterial color="#0b5a24" roughness={0.95} />
-      </mesh>
-      {/* Six pockets */}
-      {[[-1.15, 0.55], [1.15, 0.55], [-1.15, -0.55], [1.15, -0.55], [0, 0.6], [0, -0.6]].map(([x, z], i) => (
-        <mesh key={i} position={[x, feltY + 0.015, z]}>
-          <cylinderGeometry args={[0.1, 0.1, 0.03, 16]} />
-          <meshStandardMaterial color="#000" />
+        {/* Green felt */}
+        <mesh position={[0, feltY, 0]} receiveShadow>
+          <boxGeometry args={[2.4, 0.04, 1.2]} />
+          <meshStandardMaterial color="#0b5a24" roughness={0.95} />
         </mesh>
-      ))}
-      {/* Rack of 3 balls */}
-      {[
-        [-0.1, 0.1, "#ff3030"],
-        [0.1, 0.1, "#ffcf00"],
-        [0, -0.08, "#ffffff"],
-      ].map(([x, z, col], i) => (
-        <mesh key={i} position={[x, feltY + 0.06, z]} castShadow>
-          <sphereGeometry args={[0.055, 14, 14]} />
-          <meshStandardMaterial color={col} roughness={0.35} metalness={0.1} />
+        {/* Six pockets */}
+        {[[-1.15, 0.55], [1.15, 0.55], [-1.15, -0.55], [1.15, -0.55], [0, 0.6], [0, -0.6]].map(([x, z], i) => (
+          <mesh key={i} position={[x, feltY + 0.015, z]}>
+            <cylinderGeometry args={[0.1, 0.1, 0.03, 16]} />
+            <meshStandardMaterial color="#000" />
+          </mesh>
+        ))}
+        {/* Rack of 3 balls */}
+        {[
+          [-0.1, 0.1, "#ff3030"],
+          [0.1, 0.1, "#ffcf00"],
+          [0, -0.08, "#ffffff"],
+        ].map(([x, z, col], i) => (
+          <mesh key={i} position={[x, feltY + 0.06, z]} castShadow>
+            <sphereGeometry args={[0.055, 14, 14]} />
+            <meshStandardMaterial color={col} roughness={0.35} metalness={0.1} />
+          </mesh>
+        ))}
+        {/* Cue */}
+        <mesh position={[0.4, feltY + 0.03, 0.4]} rotation={[0, 0.5, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.016, 0.01, 1.6, 10]} />
+          <meshStandardMaterial color="#8b5a2b" roughness={0.6} />
         </mesh>
-      ))}
-      {/* Cue */}
-      <mesh position={[0.4, feltY + 0.03, 0.4]} rotation={[0, 0.5, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[0.016, 0.01, 1.6, 10]} />
-        <meshStandardMaterial color="#8b5a2b" roughness={0.6} />
-      </mesh>
+      </group>
       {/* Hanging lamp above table */}
+      {!active && <group>
       <mesh position={[0, 2.1, 0]}>
         <coneGeometry args={[0.35, 0.3, 20, 1, true]} />
         <meshStandardMaterial color="#0e0a06" roughness={0.5} side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[0, 2.0, 0]}>
         <sphereGeometry args={[0.08, 12, 12]} />
-        <meshStandardMaterial color="#ffe8b0" emissive="#ffe8b0" emissiveIntensity={2} toneMapped={false} />
+        <meshStandardMaterial color="#ffe8b0" emissive="#ffe8b0" emissiveIntensity={glow ? 2.6 : 2} toneMapped={false} />
       </mesh>
-      <pointLight position={[0, 1.9, 0]} color="#ffd890" intensity={1.3} distance={4} decay={2} />
+      <pointLight position={[0, 1.9, 0]} color="#ffd890" intensity={glow ? 1.85 : 1.3} distance={4} decay={2} />
+      </group>}
     </group>
   );
 }
@@ -1579,7 +1645,7 @@ function SleepingCat({ position, rotation = [0, 0, 0], color = "#2a2a2c" }) {
  * a dado band + cap along the back wall, no ceiling, no front/right walls.
  * Lighting lives at Canvas root (3 big soft directionals + hemisphere).
  */
-function RoomShell() {
+function RoomShell({ onPlayPool, poolActive = false, reduceMotion = false }) {
   const { size: W, depth: D, height: H, floorY } = ROOM;
   const hw = W / 2;
   const hd = D / 2;
@@ -1681,7 +1747,7 @@ function RoomShell() {
       {/* Sofa in the middle, facing the TV (-z) */}
       <Sofa position={[-1.0, floorY, 0.55]} rotation={[0, Math.PI, 0]} />
       {/* Pool table behind the sofa, toward the open front */}
-      <PoolTable position={[-0.8, floorY, 2.3]} rotation={[0, 0, 0]} />
+      <PoolTable position={[-0.8, floorY, 2.3]} rotation={[0, 0, 0]} onPlay={onPlayPool} active={poolActive} reduceMotion={reduceMotion} />
 
       {/* Three speakers at the three far corners */}
       <Speaker position={[-hw + 0.55, floorY, -hd + 0.75]} rotation={[0, Math.PI / 4 + Math.PI / 2, 0]} />
@@ -1711,7 +1777,7 @@ function CameraRig({ mode, reduceMotion, controlsRef, onSettled }) {
   }, [idleFov, onSettled]);
 
   useFrame((_, dt) => {
-    const inGame = mode === "playing" || mode === "dead";
+    const inGame = mode === "playing" || mode === "dead" || mode === "pool";
     if (prevMode.current !== mode) {
       prevMode.current = mode;
       settled.current = false;
@@ -1726,7 +1792,11 @@ function CameraRig({ mode, reduceMotion, controlsRef, onSettled }) {
     const { distance: dz, offsetY } = getArcadeFraming(size.width, Math.max(1, size.height));
     playTarget.current.set(PLAY_LOOK.x, PLAY_LOOK.y + 0.54, PLAY_LOOK.z + dz);
     playLook.current.copy(PLAY_LOOK);
-    if (inGame) camera.setViewOffset(size.width, size.height, 0, offsetY, size.width, size.height);
+    if (mode === 'pool') {
+      playTarget.current.set(-0.8, 4.8, 2.301);
+      playLook.current.set(-0.8, ROOM.floorY + 0.86, 2.3);
+    }
+    if (inGame && mode !== 'pool') camera.setViewOffset(size.width, size.height, 0, offsetY, size.width, size.height);
     else if (camera.view?.enabled) camera.clearViewOffset();
 
     const t = reduceMotion ? 1 : 1 - Math.exp(-5 * dt);
@@ -1825,6 +1895,17 @@ function writeToday(score) {
 export default function ConsoleScene() {
   const reduceMotion = useReducedMotion();
   const [mode, setMode] = useState("idle");
+  const [poolReady, setPoolReady] = useState(false);
+  useEffect(() => {
+    if (mode !== 'pool') return;
+    const timer = setTimeout(() => setPoolReady(true), reduceMotion ? 0 : 1100);
+    return () => { clearTimeout(timer); setPoolReady(false); };
+  }, [mode, reduceMotion]);
+  useEffect(() => {
+    const play = () => setMode(current => current === 'idle' ? 'pool' : current);
+    window.addEventListener('play-pool', play);
+    return () => window.removeEventListener('play-pool', play);
+  }, []);
   const controlsRef = useRef(null);
   const [orbitOn, setOrbitOn] = useState(true); // false while CameraRig animates
 
@@ -1997,11 +2078,13 @@ export default function ConsoleScene() {
       } else if (mode === "dead") {
         if ((e.code === "Space" || e.code === "Enter") && !e.target?.matches?.("button, a") && performance.now() - deadAt.current > 500) replay();
         if (e.code === "Escape") setMode("idle");
+      } else if (mode === 'pool' && !poolReady && e.code === 'Escape') {
+        setMode('idle');
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode, isMuted, showHelp]);
+  }, [mode, isMuted, showHelp, poolReady]);
 
   useEffect(() => {
     runRef.current.paused = showHelp;
@@ -2009,7 +2092,7 @@ export default function ConsoleScene() {
 
   // Scroll lock + mode broadcast
   useEffect(() => {
-    const inGame = mode === "playing" || mode === "dead";
+    const inGame = mode === "playing" || mode === "dead" || mode === "pool";
     if (inGame) {
       const prev = document.body.style.overflow;
       document.body.style.overflow = "hidden";
@@ -2027,7 +2110,7 @@ export default function ConsoleScene() {
     return () => stopMusic();
   }, [mode]);
 
-  const inGame = mode === "playing" || mode === "dead";
+  const inGame = mode === "playing" || mode === "dead" || mode === "pool";
   const containerClass = inGame ? "fixed inset-0 z-50" : "relative w-full h-full";
 
   // Stop rendering the room once it's scrolled out of view: shadows + orbit
@@ -2053,7 +2136,7 @@ export default function ConsoleScene() {
       }
     >
       <Canvas
-        frameloop={inGame || onScreen ? "always" : "never"}
+        frameloop={mode === 'pool' && poolReady ? 'never' : inGame || onScreen ? "always" : "never"}
         shadows={{ type: THREE.PCFShadowMap }}
         dpr={[1, 2]}
         camera={{ position: IDLE_POS.toArray(), fov: IDLE_FOV, near: 0.1, far: 120 }}
@@ -2107,7 +2190,7 @@ export default function ConsoleScene() {
         {/* Phase 1 — room shell only. Fades out while the game is in play */}
         <Quake>
           <Suspense fallback={null}>
-            {mode !== "playing" && mode !== "dead" && <RoomShell />}
+            {mode !== "playing" && mode !== "dead" && <RoomShell poolActive={mode === 'pool'} reduceMotion={reduceMotion} onPlayPool={mode === 'idle' && introDone ? () => setMode('pool') : undefined} />}
           </Suspense>
         </Quake>
         {introAt != null && !inGame && !reduceMotion && (
@@ -2169,7 +2252,9 @@ export default function ConsoleScene() {
 
       {mode === "idle" && <HoverLabel />}
 
-      {inGame && (
+      {mode === 'pool' && poolReady && <Suspense fallback={<div className="fixed inset-0 grid place-items-center bg-[#090e10] text-white" role="status">Preparing your table…</div>}><PoolGame onExit={() => setMode('idle')} /></Suspense>}
+
+      {(mode === 'playing' || mode === 'dead') && (
         <>
           {/* TOP-LEFT: Score + Name entry */}
           <div
@@ -2464,15 +2549,27 @@ export default function ConsoleScene() {
 
 /**
  * Replaces the cursor with a "Click to play" badge while the user is
- * hovering the arcade cabinet in idle mode. Listens for the
- * 'console-hover' CustomEvent dispatched by the Console component.
+ * hovering the arcade cabinet or pool table in idle mode. Listens for
+ * 'console-hover' CustomEvents dispatched by interactive 3D props.
  */
 function HoverLabel() {
+  const activeIds = useRef(new Set());
   const [visible, setVisible] = useState(false);
   const [pos, setPos] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    const onHover = (e) => setVisible(!!e.detail);
+    const onHover = (e) => {
+      const detail = e.detail;
+      if (detail && typeof detail === "object") {
+        if (detail.active) activeIds.current.add(detail.id);
+        else activeIds.current.delete(detail.id);
+      } else if (detail) {
+        activeIds.current.add("default");
+      } else {
+        activeIds.current.clear();
+      }
+      setVisible(activeIds.current.size > 0);
+    };
     const onMove = (e) => setPos({ x: e.clientX, y: e.clientY });
     window.addEventListener("console-hover", onHover);
     window.addEventListener("mousemove", onMove);
@@ -2481,6 +2578,13 @@ function HoverLabel() {
       window.removeEventListener("mousemove", onMove);
     };
   }, []);
+
+  useEffect(() => {
+    document.body.style.cursor = visible ? "none" : "";
+    return () => {
+      document.body.style.cursor = "";
+    };
+  }, [visible]);
 
   if (!visible) return null;
   return (
