@@ -13,6 +13,7 @@ export default function Footer() {
           </a>
         </p>
         <div className="flex items-center gap-5">
+          <a href="https://nixmo.virtualuniverso.co.uk/" target="_blank" rel="noopener noreferrer" className="text-xs text-[#86868b] hover:text-white transition-colors">NixMo</a>
           <a href={personal.github} target="_blank" rel="noopener noreferrer" className="text-xs text-[#86868b] hover:text-white transition-colors">GitHub</a>
           <a href={personal.linkedin} target="_blank" rel="noopener noreferrer" className="text-xs text-[#86868b] hover:text-white transition-colors">LinkedIn</a>
           <a href={`mailto:${personal.email}`} className="text-xs text-[#86868b] hover:text-white transition-colors">Email</a>
