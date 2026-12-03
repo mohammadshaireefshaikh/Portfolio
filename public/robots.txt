@@ -3,3 +3,4 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://virtualuniverso.co.uk/sitemap.xml
+Sitemap: https://nixmo.virtualuniverso.co.uk/sitemap.xml
