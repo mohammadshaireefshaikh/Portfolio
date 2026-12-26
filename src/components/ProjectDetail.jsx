@@ -95,7 +95,7 @@ export default function ProjectDetail({ project, onClose }) {
                   ) : (
                     <img
                       src={imgSrc(project.image)}
-                      alt={project.title}
+                      alt={project.title} style={{ objectPosition: project.imagePosition }}
                       className="w-full h-full object-cover"
                     />
                   )}
@@ -181,7 +181,7 @@ export default function ProjectDetail({ project, onClose }) {
                 )}
 
                 {/* CTAs */}
-                {(project.github || project.demo) && (
+                {(project.github || project.demo || project.links) && (
                   <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-white/[0.06]">
                     {project.demo && (
                       <a
@@ -194,6 +194,27 @@ export default function ProjectDetail({ project, onClose }) {
                         {project.demoLabel ?? "Live Demo"}
                         <ArrowUpRight size={14} className="opacity-70" />
                       </a>
+                    )}
+                    {project.links?.map((l) =>
+                      l.href ? (
+                        <a
+                          key={l.label}
+                          href={l.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-sm font-medium text-white bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.16] active:scale-[0.98] transition-[background-color,transform] duration-200 px-5 py-2.5 rounded-full"
+                        >
+                          {l.label}
+                          <ArrowUpRight size={14} className="opacity-70" />
+                        </a>
+                      ) : (
+                        <span
+                          key={l.label}
+                          className="inline-flex items-center text-sm text-[#a1a1a6] border border-dashed border-white/[0.2] px-5 py-2.5 rounded-full"
+                        >
+                          {l.label}
+                        </span>
+                      )
                     )}
                     {project.github && (
                       <a

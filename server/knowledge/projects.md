@@ -1,5 +1,76 @@
 # Projects
 
+## FixMyHair: 3D scan and Hair Studio (portfolio highlight)
+**Year:** 2026
+**Tech:** Swift, LiDAR, Three.js, GLSL, Next.js
+**Status:** In build, not released. Shown with the client's permission.
+**Try it:** the interactive 3D head at the top of the Projects section on this site
+
+Mohammad built an iPhone app that scans a head with LiDAR, a 3D hair engine, and the clinic tool around them. The clinic draws a hairline on the scanned head, grows one of eight hairstyles on it (up to 30,000 hairs) and drags through 12 months of growth. The same engine runs in the clinic's CRM and on the iPhone. The version on this site is the real engine on a mannequin; it uses no patient data. The growth timeline is an average course for illustration and does not predict anyone's result.
+
+---
+
+## FixMyHair: hair transplant clinic website
+**Year:** 2026
+**Tech:** JavaScript, Cloudflare Pages, Google Vertex AI, Pabau
+**Live:** https://fixmyhair.co.uk/ (AI hairline preview: https://fixmyhair.co.uk/ai-hairline-preview)
+**Status:** Live client site
+
+Design and build for a UK hair transplant clinic: a static site of 87 pages, a four-question assessment that sends leads to Pabau (the clinic's booking system), an AI hairline preview from the visitor's own photo, three fixed prices, and partner clinic pages for Liverpool, Nottingham and London. Do not give medical advice; send treatment questions to the clinic's site.
+
+---
+
+## FightMedics: website, CRM and learning site
+**Year:** 2026
+**Tech:** React, Vite, Three.js (website); Next.js, PostgreSQL, passkeys, Apple Wallet (CRM)
+**Live:** https://fightmedics.com/ and https://crm.fightmedics.com/ (staff sign-in only)
+**Status:** All three are live. New versions of the website and CRM are in build.
+
+A UK medical team for combat sports. The live website opens on a 3D octagon that plays out a bout as you scroll, with events fed from the CRM. The CRM handles fighters, bookings and medic rosters, with a fighter passport in Apple Wallet. In build and not live yet: a film-led website with ten articles, and a CRM redesign with a digital annual medical form, ringside records that work offline, and squads loaded from a spreadsheet.
+
+---
+
+## Swing State: Rage Edition
+**Year:** 2026
+**Tech:** Unity 6, C#, Netcode for GameObjects, Unity Relay, Unity Cloud Save, CI/CD
+**Play in browser:** https://play.unity.com/en/games/c197861d-7c2b-4413-a1bc-f2b150d9a047/swing-state
+**Status:** Android and iPhone are coming soon (in testing). There is no phone download yet.
+
+A climbing game rebuilt from a two-hand prototype into a one-touch, online co-op game. Main work: two players on one rope with the tower kept in sync, friend lobbies, random match and rejoin, a daily tower, a Rising Tide mode, city and jungle maps, a route from street to clouds to nine planets, cloud accounts with in-game deletion, and automated iPhone builds.
+
+---
+
+## Dash & Drop: City Delivery
+**Year:** 2026
+**Tech:** Unity, C#, Android, iOS, GitHub Actions, TestFlight
+**Android download:** https://virtualuniverso.itch.io/dash-and-drop
+**iPhone beta (TestFlight):** https://testflight.apple.com/join/RWmpWRsW (places can open and close)
+**Status:** Android 1.0.0 is out. iPhone is in beta. It is not in the Play Store or App Store yet.
+
+A delivery racing game. Main work: a signed Android release with its own version check and updater, iPhone builds made by GitHub Actions, 48 unit tests plus a robot player that drives the game by itself, three cities and eight vehicles. It works offline with no ads, accounts or tracking. Some art and code were made with AI tools.
+
+---
+
+## NixMo: restaurant menus in 3D
+**Year:** 2026
+**Tech:** Swift, RealityKit, ARKit, Kotlin, ARCore, Supabase, WebGL
+**Live:** https://nixmo.virtualuniverso.co.uk/ (the Android app downloads from the site)
+**Status:** Live UK demo. The iPhone app is with testers and has no public download.
+
+Restaurants scan a dish with an iPhone and LiDAR in three guided laps. Guests see it at its scanned size on their own table through AR, in a browser or in the Android app. The site was rebuilt in December 2026.
+
+---
+
+## Guugle Kids Play School
+**Year:** 2026
+**Tech:** Astro, Three.js, WebGL, Vercel
+**Live:** https://guuglekids.com/
+**Status:** Live client site
+
+A new site for a preschool with two branches in Pimpri-Chinchwad, India. Scrolling walks visitors through a 3D toy school. It has a pause button for all motion, a real activities gallery, WhatsApp and call links for each branch, and eight automatic checks before anything goes live.
+
+---
+
 ## RMS Interio — Studio Site + CRM
 **Year:** 2026
 **Tech:** Next.js, React, Supabase, Tailwind, TypeScript
@@ -7,36 +78,6 @@
 **Status:** Live client project (Pune-based interior design studio)
 
 Two surfaces for one studio: a public-facing site that sells the brand's interior design work, and a private CRM the team uses to manage leads, quotes, and projects. Built on Next.js with Supabase as the database and auth layer.
-
----
-
-## FixMyHair — UK Hair Loss Clinic
-**Year:** 2026
-**Tech:** Next.js, React, Tailwind, Twilio, WebGL
-**Live:** https://fixmyhair.co.uk/
-**Status:** Live production site
-
-Front-facing website for a UK hair-restoration clinic. Cinematic homepage, honest clinical copy, booking flow, Twilio-backed messaging for nurture texts and consultation reminders. Lists partner clinics across Liverpool, Nottingham, London, and Manchester with their CQC references.
-
----
-
-## FightMedics — Combat Sports Medics
-**Year:** 2026
-**Tech:** Next.js, React, WebGL, Vercel, Tailwind
-**Live:** https://fightmedics.com/
-**Status:** Live production site
-
-Public marketing site for FightMedics — the medical team that covers combat sports events across the UK. WebGL hero, event booking, team directory.
-
----
-
-## FightMedics CRM
-**Year:** 2026
-**Tech:** Next.js, React, Supabase, Tailwind, Vercel
-**Live:** https://crm.fightmedics.com/
-**Status:** Internal tool
-
-Private CRM that pairs with the public FightMedics site. The team uses it to manage upcoming events, assign medics, track bookings, and keep client records in one place. Deployed as a separate Vercel project on a subdomain with its own auth.
 
 ---
 
@@ -60,24 +101,6 @@ Interactive 3D village portfolio site for Nitya Singh, a sustainable civil and s
 A one-page calculator built for shop-floor use at Currys / Carphone Warehouse. Retail staff enter two mobile phone deals — Contract vs Contract, or SIM Free + SIM Only vs Contract — and instantly see which one is genuinely cheaper over the full term. Correctly models the UK's annual April price increases (so a 24-month contract typically catches two rises) and produces a dated payment roadmap the customer can read like a printed quote — "Jul 2026 – Mar 2027 · 9 × £35/mo · £315.00", "Apr 2027 – Mar 2028 · 12 × £36.50/mo · £438.00", etc.
 
 Built as a single self-contained HTML file (~65 KB) with zero dependencies, no frameworks, and no external requests — fonts embedded as woff2 data URIs. Behaviour verified with Playwright in headless Chromium. Continuously deployed to GitHub Pages via GitHub Actions on every push to main.
-
----
-
-## Swing State: Rage Edition
-**Year:** 2026 (in active development)
-**Tech:** Unity 6, C#, URP, Netcode for GameObjects, Unity Cloud Save, Unity Relay, WebGL
-**Play now:** https://play.unity.com/en/games/c197861d-7c2b-4413-a1bc-f2b150d9a047/swing-state
-**Status:** Solo development, playable WebGL build live on Unity Play
-
-Physics-based endless climbing game. The player scales an infinite tower of floating rock islands using two web-shooters — grapple lines fired from each hand that can be reeled in or slackened to build pendulum momentum. Getting Over It punishment meets Spider-Man traversal.
-
-- **Score:** how high you climb. **Death:** falling too far below your peak.
-- Solo, or 2-player online co-op where a rope tether physically links both players.
-- Cloud-synced accounts (username/password login), profile and settings persist across sessions.
-- Live day → dusk → night atmosphere driven by climb height.
-- Custom netcode via Unity's Netcode for GameObjects; online lobbies over Unity Relay by code.
-
-Technically notable: the whole thing runs in a 2.5D constraint (true 3D physics locked to the z = 0 plane), the swing is not scripted movement but a real `SpringJoint` that physics resolves into a pendulum, and reeling actually pumps energy into the swing — which had to be capped or velocity would compound without limit. The repo is private while the game is in development; Windows/Steam release is the eventual target.
 
 ---
 

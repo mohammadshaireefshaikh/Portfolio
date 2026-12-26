@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, LayoutGrid, List as ListIcon } from "lucide-react";
 import AnimatedSection, { AnimatedItem, itemVariants, VIEWPORT } from "./AnimatedSection";
 import ProjectDetail from "./ProjectDetail";
+import HairStudio from "./HairStudio";
 import { projects } from "../data/portfolio";
 
 const imgSrc = (path) =>
@@ -111,7 +112,7 @@ function ProjectCard({ project, index, onOpen }) {
           ) : (
             <img
               src={imgSrc(project.image)}
-              alt={project.title}
+              alt={project.title} style={{ objectPosition: project.imagePosition }}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
             />
           )}
@@ -227,10 +228,12 @@ export default function Projects() {
             </AnimatedItem>
             <AnimatedItem>
               <p className="mt-4 text-sm text-[#9a9aa1] max-w-md">
-                Tap any project for the full story.
+                What I built, what is live and what is still in build. Start with the 3D head, then open any project for the full story.
               </p>
             </AnimatedItem>
           </AnimatedSection>
+
+          <HairStudio />
 
           {/* View toggle */}
           <div className="flex items-center justify-between mb-6">

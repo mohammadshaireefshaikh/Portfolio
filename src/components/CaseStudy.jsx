@@ -4,34 +4,33 @@ import { ArrowUpRight } from "lucide-react";
 import AnimatedSection, { AnimatedItem, EASE } from "./AnimatedSection";
 import { InViewVideo } from "./Projects";
 import GlassButton from "./GlassButton";
-import { fixmyhairStudy as study } from "../data/portfolio";
 
 const mono = { fontFamily: "'JetBrains Mono', ui-monospace, monospace" };
 const src = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
 
 /**
- * One client, several directions. A direction switcher (tabs on desktop,
+ * One client, several pieces of work. A switcher (tabs on desktop,
  * horizontal scroller on phones) with a looping clip, a short "what this
  * explores" and one action. Depth with one client reads stronger than five
  * look-alike cards.
  */
-export default function FixMyHairStudy() {
+export default function CaseStudy({ study, number }) {
   const reduceMotion = useReducedMotion();
   const [activeId, setActiveId] = useState(study.directions[0].id);
   const active = study.directions.find((d) => d.id === activeId);
 
   return (
-    <section id="fixmyhair" className="py-16 sm:py-28 px-5 sm:px-6 border-t border-white/[0.06]">
+    <section id={study.id} className="py-16 sm:py-28 px-5 sm:px-6 border-t border-white/[0.06]">
       <div className="max-w-6xl mx-auto">
         <AnimatedSection className="mb-10">
           <AnimatedItem>
             <p className="text-[10px] font-medium tracking-[0.2em] uppercase text-[#86868b] mb-3" style={mono}>
-              [04 / CASE STUDY]
+              [{number} / CASE STUDY]
             </p>
           </AnimatedItem>
           <AnimatedItem>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-white tracking-tight">
-              FixMyHair. One client, six directions.
+              {study.heading}
             </h2>
           </AnimatedItem>
           <AnimatedItem>
@@ -44,7 +43,7 @@ export default function FixMyHairStudy() {
         {/* Direction switcher */}
         <div
           role="tablist"
-          aria-label="FixMyHair directions"
+          aria-label={`${study.name} work`}
           className="-mx-5 px-5 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto pb-2 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {study.directions.map((d, i) => {
@@ -54,7 +53,7 @@ export default function FixMyHairStudy() {
                 key={d.id}
                 role="tab"
                 aria-selected={on}
-                aria-controls={`fmh-panel-${d.id}`}
+                aria-controls={`${study.id}-panel`}
                 onClick={() => setActiveId(d.id)}
                 className={`shrink-0 inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-sm font-medium transition-colors duration-200 border ${
                   on
@@ -73,6 +72,9 @@ export default function FixMyHairStudy() {
 
         {/* Panel */}
         <div
+          id={`${study.id}-panel`}
+          role="tabpanel"
+          aria-label={active.label}
           className="rounded-3xl overflow-hidden"
           style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}
         >
@@ -82,24 +84,22 @@ export default function FixMyHairStudy() {
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={active.id}
-                  id={`fmh-panel-${active.id}`}
-                  role="tabpanel"
                   className="absolute inset-0"
                   initial={reduceMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={reduceMotion ? undefined : { opacity: 0 }}
                   transition={{ duration: 0.3, ease: EASE }}
                 >
-                  {!reduceMotion ? (
+                  {active.video && !reduceMotion ? (
                     <InViewVideo
                       src={src(active.video)}
                       poster={src(active.poster)}
-                      title={`${active.label} — FixMyHair`}
+                      title={`${active.label}, ${study.name}`}
                       threshold={0.1}
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <img src={src(active.poster)} alt={`${active.label} — FixMyHair`} className="w-full h-full object-cover" />
+                    <img src={src(active.poster)} alt={active.alt ?? `${active.label}, ${study.name}`} className="w-full h-full object-cover" />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -139,12 +139,13 @@ export default function FixMyHairStudy() {
                       <GlassButton
                         variant="primary"
                         href={active.cta.internal ? src(active.cta.href) : active.cta.href}
+                        {...(active.cta.href.startsWith("#") && { target: undefined, rel: undefined })}
                       >
                         {active.cta.label} <ArrowUpRight size={14} />
                       </GlassButton>
                     ) : (
                       <span className="text-[11px] text-[#86868b] tracking-[0.1em] uppercase" style={mono}>
-                        Design study · not public
+                        Not public yet
                       </span>
                     )}
                   </div>
@@ -172,7 +173,7 @@ export default function FixMyHairStudy() {
         </div>
 
         <p className="mt-4 text-[11px] text-[#86868b]" style={mono}>
-          Unreleased directions shown with the client's permission. Previews are design studies; forms in them send nothing.
+          {study.note}
         </p>
       </div>
     </section>
